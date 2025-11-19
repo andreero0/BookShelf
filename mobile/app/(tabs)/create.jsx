@@ -23,8 +23,12 @@ import { API_URL } from "../../constants/api";
 
 export default function Create() {
   const [title, setTitle] = useState("");
+  const [author, setAuthor] = useState("");
+  const [genre, setGenre] = useState("");
+  const [isbn, setIsbn] = useState("");
   const [caption, setCaption] = useState("");
   const [rating, setRating] = useState(3);
+  const [readingStatus, setReadingStatus] = useState("none");
   const [image, setImage] = useState(null); // to display the selected image
   const [imageBase64, setImageBase64] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -99,9 +103,13 @@ export default function Create() {
         },
         body: JSON.stringify({
           title,
+          author,
+          genre,
+          isbn,
           caption,
           rating: rating.toString(),
           image: imageDataUrl,
+          readingStatus,
         }),
       });
 
@@ -110,8 +118,12 @@ export default function Create() {
 
       Alert.alert("Success", "Your book recommendation has been posted!");
       setTitle("");
+      setAuthor("");
+      setGenre("");
+      setIsbn("");
       setCaption("");
       setRating(3);
+      setReadingStatus("none");
       setImage(null);
       setImageBase64(null);
       router.push("/");
@@ -155,7 +167,7 @@ export default function Create() {
           <View style={styles.form}>
             {/* BOOK TITLE */}
             <View style={styles.formGroup}>
-              <Text style={styles.label}>Book Title</Text>
+              <Text style={styles.label}>Book Title *</Text>
               <View style={styles.inputContainer}>
                 <Ionicons
                   name="book-outline"
@@ -169,6 +181,67 @@ export default function Create() {
                   placeholderTextColor={COLORS.placeholderText}
                   value={title}
                   onChangeText={setTitle}
+                />
+              </View>
+            </View>
+
+            {/* AUTHOR */}
+            <View style={styles.formGroup}>
+              <Text style={styles.label}>Author (Optional)</Text>
+              <View style={styles.inputContainer}>
+                <Ionicons
+                  name="person-outline"
+                  size={20}
+                  color={COLORS.textSecondary}
+                  style={styles.inputIcon}
+                />
+                <TextInput
+                  style={styles.input}
+                  placeholder="Enter author name"
+                  placeholderTextColor={COLORS.placeholderText}
+                  value={author}
+                  onChangeText={setAuthor}
+                />
+              </View>
+            </View>
+
+            {/* GENRE */}
+            <View style={styles.formGroup}>
+              <Text style={styles.label}>Genre (Optional)</Text>
+              <View style={styles.inputContainer}>
+                <Ionicons
+                  name="pricetag-outline"
+                  size={20}
+                  color={COLORS.textSecondary}
+                  style={styles.inputIcon}
+                />
+                <TextInput
+                  style={styles.input}
+                  placeholder="e.g., Fiction, Mystery, Romance"
+                  placeholderTextColor={COLORS.placeholderText}
+                  value={genre}
+                  onChangeText={setGenre}
+                />
+              </View>
+            </View>
+
+            {/* ISBN */}
+            <View style={styles.formGroup}>
+              <Text style={styles.label}>ISBN (Optional)</Text>
+              <View style={styles.inputContainer}>
+                <Ionicons
+                  name="barcode-outline"
+                  size={20}
+                  color={COLORS.textSecondary}
+                  style={styles.inputIcon}
+                />
+                <TextInput
+                  style={styles.input}
+                  placeholder="Enter ISBN number"
+                  placeholderTextColor={COLORS.placeholderText}
+                  value={isbn}
+                  onChangeText={setIsbn}
+                  keyboardType="numeric"
                 />
               </View>
             </View>

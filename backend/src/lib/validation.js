@@ -34,6 +34,37 @@ export const isValidRating = (rating) => {
   return !isNaN(num) && num >= 1 && num <= 5 && Number.isInteger(num);
 };
 
+// Author validation (optional)
+export const isValidAuthor = (author) => {
+  if (!author) return true; // Optional field
+  if (typeof author !== "string") return false;
+  return author.length <= 100;
+};
+
+// Genre validation (optional)
+export const isValidGenre = (genre) => {
+  if (!genre) return true; // Optional field
+  if (typeof genre !== "string") return false;
+  return genre.length <= 50;
+};
+
+// ISBN validation (optional) - basic validation
+export const isValidISBN = (isbn) => {
+  if (!isbn) return true; // Optional field
+  if (typeof isbn !== "string") return false;
+  // Remove hyphens and spaces
+  const cleanISBN = isbn.replace(/[-\s]/g, "");
+  // ISBN-10 or ISBN-13
+  return /^(\d{10}|\d{13})$/.test(cleanISBN);
+};
+
+// Reading status validation
+export const isValidReadingStatus = (status) => {
+  if (!status) return true; // Optional field
+  const validStatuses = ["want_to_read", "currently_reading", "finished", "none"];
+  return validStatuses.includes(status);
+};
+
 // Sanitize string input (basic XSS prevention)
 export const sanitizeString = (str) => {
   if (typeof str !== "string") return "";
