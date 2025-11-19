@@ -29,6 +29,11 @@ const bookSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+// Create indexes for better query performance
+bookSchema.index({ user: 1, createdAt: -1 }); // For user's books sorted by date
+bookSchema.index({ createdAt: -1 }); // For getting all books sorted by date
+bookSchema.index({ rating: -1 }); // For filtering by rating
+
 const Book = mongoose.model("Book", bookSchema);
 
 export default Book;

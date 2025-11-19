@@ -40,17 +40,15 @@ export default function Home() {
       const data = await response.json();
       if (!response.ok) throw new Error(data.message || "Failed to fetch books");
 
-      // todo fix it later
-      // setBooks((prevBooks) => [...prevBooks, ...data.books]);
-
-      const uniqueBooks =
-        refresh || pageNum === 1
-          ? data.books
-          : Array.from(new Set([...books, ...data.books].map((book) => book._id))).map((id) =>
-              [...books, ...data.books].find((book) => book._id === id)
-            );
-
-      setBooks(uniqueBooks);
+      // Handle book deduplication efficiently
+      if (refresh || pageNum === 1) {
+        setBooks(data.books);
+      } else {
+        // Use a Map for efficient deduplication
+        const bookMap = new Map(books.map((book) => [book._id, book]));
+        data.books.forEach((book) => bookMap.set(book._id, book));
+        setBooks(Array.from(bookMap.values()));
+      }
 
       setHasMore(pageNum < data.totalPages);
       setPage(pageNum);

@@ -1,13 +1,17 @@
 import cron from "cron";
 import https from "https";
+import { logger } from "./logger.js";
 
 const job = new cron.CronJob("*/14 * * * *", function () {
   https
     .get(process.env.API_URL, (res) => {
-      if (res.statusCode === 200) console.log("GET request sent successfully");
-      else console.log("GET request failed", res.statusCode);
+      if (res.statusCode === 200) {
+        logger.debug("Health check ping sent successfully");
+      } else {
+        logger.warn("Health check ping failed:", res.statusCode);
+      }
     })
-    .on("error", (e) => console.error("Error while sending request", e));
+    .on("error", (e) => logger.error("Error sending health check ping:", e));
 });
 
 export default job;

@@ -1,6 +1,13 @@
 import express from "express";
 import User from "../models/User.js";
 import jwt from "jsonwebtoken";
+import {
+  isValidEmail,
+  isValidUsername,
+  isValidPassword,
+  sanitizeString,
+} from "../lib/validation.js";
+import { logger } from "../lib/logger.js";
 
 const router = express.Router();
 
@@ -10,18 +17,30 @@ const generateToken = (userId) => {
 
 router.post("/register", async (req, res) => {
   try {
-    const { email, username, password } = req.body;
+    let { email, username, password } = req.body;
 
+    // Sanitize inputs
+    email = sanitizeString(email);
+    username = sanitizeString(username);
+
+    // Validate all fields are provided
     if (!username || !email || !password) {
       return res.status(400).json({ message: "All fields are required" });
     }
 
-    if (password.length < 6) {
-      return res.status(400).json({ message: "Password should be at least 6 characters long" });
+    // Validate email format
+    if (!isValidEmail(email)) {
+      return res.status(400).json({ message: "Please provide a valid email address" });
     }
 
-    if (username.length < 3) {
-      return res.status(400).json({ message: "Username should be at least 3 characters long" });
+    // Validate username
+    if (!isValidUsername(username)) {
+      return res.status(400).json({ message: "Username should be between 3 and 30 characters long" });
+    }
+
+    // Validate password
+    if (!isValidPassword(password)) {
+      return res.status(400).json({ message: "Password should be at least 6 characters long" });
     }
 
     // check if user already exists
@@ -60,16 +79,27 @@ router.post("/register", async (req, res) => {
       },
     });
   } catch (error) {
-    console.log("Error in register route", error);
+    logger.error("Error in register route:", error);
     res.status(500).json({ message: "Internal server error" });
   }
 });
 
 router.post("/login", async (req, res) => {
   try {
-    const { email, password } = req.body;
+    let { email, password } = req.body;
 
-    if (!email || !password) return res.status(400).json({ message: "All fields are required" });
+    // Sanitize email input
+    email = sanitizeString(email);
+
+    // Validate all fields are provided
+    if (!email || !password) {
+      return res.status(400).json({ message: "All fields are required" });
+    }
+
+    // Validate email format
+    if (!isValidEmail(email)) {
+      return res.status(400).json({ message: "Please provide a valid email address" });
+    }
 
     // check if user exists
     const user = await User.findOne({ email });
@@ -92,7 +122,7 @@ router.post("/login", async (req, res) => {
       },
     });
   } catch (error) {
-    console.log("Error in login route", error);
+    logger.error("Error in login route:", error);
     res.status(500).json({ message: "Internal server error" });
   }
 });

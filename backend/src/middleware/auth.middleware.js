@@ -13,7 +13,12 @@ import User from "../models/User.js";
 const protectRoute = async (req, res, next) => {
   try {
     // get token
-    const token = req.header("Authorization").replace("Bearer ", "");
+    const authHeader = req.header("Authorization");
+    if (!authHeader) {
+      return res.status(401).json({ message: "No authentication token, access denied" });
+    }
+
+    const token = authHeader.replace("Bearer ", "");
     if (!token) return res.status(401).json({ message: "No authentication token, access denied" });
 
     // verify token
@@ -26,8 +31,14 @@ const protectRoute = async (req, res, next) => {
     req.user = user;
     next();
   } catch (error) {
-    console.error("Authentication error:", error.message);
-    res.status(401).json({ message: "Token is not valid" });
+    // Handle specific JWT errors
+    if (error.name === "JsonWebTokenError") {
+      return res.status(401).json({ message: "Invalid token format" });
+    }
+    if (error.name === "TokenExpiredError") {
+      return res.status(401).json({ message: "Token has expired" });
+    }
+    return res.status(401).json({ message: "Authentication failed" });
   }
 };
 
